@@ -1,11 +1,15 @@
 # gsheets-mcp
 
+[![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](./LICENSE)
+
 A **local MCP (Model Context Protocol) server** that lets Claude read and write your
 Google Sheets through the Google Sheets API v4.
 
 It runs entirely on your own machine. You authenticate with your own Google account
 using OAuth2 (the "installed app" / Desktop flow), and your data never passes through
 any third-party server.
+
+**Free and open source under the MIT License.** No telemetry, no third-party servers.
 
 ## What you get
 
@@ -227,4 +231,15 @@ npm run watch       # recompile on change
 npm run typecheck   # type-check without emitting
 ```
 
-Project layout is documented in `PROJECT.md` (§9).
+Source layout: `src/index.ts` (entrypoint), `src/auth.ts` (OAuth), `src/sheetsClient.ts`
+and `src/driveClient.ts` (API wrappers), `src/tools/*` (one file per MCP tool).
+
+---
+
+## License
+
+Released under the [MIT License](./LICENSE). You're free to use, modify and distribute
+it. If it saves you time, you can support development with a coffee — see the repo for
+the link. ☕
+
+> Not affiliated with or endorsed by Google. "Google Sheets" is a trademark of Google LLC.
