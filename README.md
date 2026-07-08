@@ -7,22 +7,19 @@ It runs entirely on your own machine. You authenticate with your own Google acco
 using OAuth2 (the "installed app" / Desktop flow), and your data never passes through
 any third-party server.
 
-> This is the **v0.1 technical base**. It exposes three tools — `read_range`,
-> `update_range`, `append_rows` — all addressing a spreadsheet directly by its ID.
-> More tools (listing, creating, formatting, …) are on the roadmap in `PROJECT.md`.
-
----
-
 ## What you get
 
 | Tool | What it does |
 |---|---|
-| `read_range` | Read values from a range (e.g. `Sheet1!A1:D10`). |
+| `list_spreadsheets` | List your Google Sheets on Drive (optionally filtered by name). |
+| `get_sheet_info` | Metadata for a spreadsheet: title, locale, and its tabs (names, IDs, size). |
+| `read_range` | Read values from a range (e.g. `Foglio1!A1:D10`). |
 | `update_range` | Write/overwrite values into a range. |
 | `append_rows` | Append rows to the end of a table. |
 
-Each tool takes a **spreadsheet ID** — the long string in a sheet's URL:
+Most tools take a **spreadsheet ID** — the long string in a sheet's URL:
 `https://docs.google.com/spreadsheets/d/`**`<THIS_IS_THE_ID>`**`/edit`.
+You can also discover IDs with `list_spreadsheets` instead of copying them by hand.
 
 ---
 
@@ -44,13 +41,14 @@ access your sheets.
 2. Top bar → project dropdown → **New Project**. Give it a name (e.g. `gsheets-mcp`)
    and create it. Make sure it's selected.
 
-### 2. Enable the Google Sheets API
+### 2. Enable the APIs
 
 1. Go to **APIs & Services → Library** (<https://console.cloud.google.com/apis/library>).
 2. Search for **Google Sheets API**, open it, click **Enable**.
+3. Search for **Google Drive API**, open it, click **Enable**.
 
-> The Drive API is **not** needed for v0.1 (we address sheets by ID). It'll be needed
-> later for `list_spreadsheets`.
+> The Drive API is used **only** by `list_spreadsheets` to enumerate your sheets, via
+> the read-only `drive.readonly` scope. It is not used to modify, move or delete files.
 
 ### 3. Configure the OAuth consent screen
 
@@ -115,14 +113,21 @@ npm run login
 
 Because the app is in **Testing** mode, Google shows a
 **"Google hasn't verified this app"** warning. This is expected for your own app —
-click **Advanced → Go to gsheets-mcp (unsafe)** and continue. Then grant the requested
-Sheets permission.
+click **Advanced → Go to gsheets-mcp (unsafe)** and continue. Then grant the two
+requested permissions (see below).
 
 When you see `✅ Authorization complete` in the terminal, you're done.
 
-> **Scope used:** `https://www.googleapis.com/auth/spreadsheets` (read/write to your
-> spreadsheets). To revoke access at any time, visit
-> <https://myaccount.google.com/permissions>.
+> **Scopes requested:**
+> - `https://www.googleapis.com/auth/spreadsheets` — read/write your spreadsheets.
+> - `https://www.googleapis.com/auth/drive.readonly` — read-only, used **only** by
+>   `list_spreadsheets` to enumerate your sheets. It cannot modify or delete files.
+>
+> To revoke access at any time, visit <https://myaccount.google.com/permissions>.
+>
+> **Note:** if you upgrade the server and the requested scopes change, you must run
+> `npm run login` again — a previously granted consent doesn't cover new scopes. The
+> same applies per machine (each computer stores its own token).
 
 ---
 
@@ -150,7 +155,7 @@ Add a `gsheets` entry under `mcpServers`, pointing at the compiled entrypoint. U
 Save the file and **fully quit and reopen Claude Desktop**. You should now see the
 `gsheets` tools available. Try asking Claude something like:
 
-> "Read `A1:C5` from the spreadsheet with ID `1AbC...xyz`."
+> "List my Google Sheets, then read `A1:C5` from the one named 'Budget'."
 
 ### Using it with Claude Code
 
@@ -162,12 +167,24 @@ claude mcp add gsheets -- node /absolute/path/to/google-sheets-mcp/dist/index.js
 
 ## Usage examples (what to ask Claude)
 
-- **Read:** "Read range `Sheet1!A1:D10` from spreadsheet `<ID>`."
-- **Update:** "Put the values `[[\"Name\",\"Score\"],[\"Ada\",42]]` starting at `Sheet1!A1`
+- **List:** "List my Google Sheets" / "Find my spreadsheets whose name contains 'budget'."
+- **Info:** "What tabs does spreadsheet `<ID>` have?" (returns the exact tab names to use).
+- **Read:** "Read range `Foglio1!A1:D10` from spreadsheet `<ID>`."
+- **Update:** "Put the values `[[\"Name\",\"Score\"],[\"Ada\",42]]` starting at `Foglio1!A1`
   in spreadsheet `<ID>`."
-- **Append:** "Append the row `[\"Grace\", 99]` to `Sheet1` in spreadsheet `<ID>`."
+- **Append:** "Append the row `[\"Grace\", 99]` to `Foglio1` in spreadsheet `<ID>`."
 
----
+### ⚠️ Note: tab names are localized
+
+Ranges use the **tab (sheet) name**, e.g. `Sheet1!A1:D10`. But the default tab name
+depends on your Google account's language: it's `Sheet1` in English, **`Foglio1`** in
+Italian, `Hoja1` in Spanish, `Feuille1` in French, and so on. Using the wrong name
+returns `Unable to parse range: …`.
+
+If you're unsure of the real tab name, open the sheet and read the tab label at the
+bottom, or just ask Claude to read the whole sheet by passing **only the tab name** as
+the range (e.g. `Foglio1`). A dedicated `get_sheet_info` tool that lists the exact tab
+names is on the roadmap.
 
 ## Configuration reference
 
@@ -189,6 +206,11 @@ All optional; defaults work out of the box. See `.env.example`.
   expects it. Check Part 1, step 5.
 - **`403 access_denied` in the browser** — your Google account isn't listed as a test
   user. Add it under OAuth consent screen → Test users (Part 1, step 3.5).
+- **"Request had insufficient authentication scopes"** — your saved token predates a
+  scope change (e.g. `list_spreadsheets` needs `drive.readonly`). Run `npm run login`
+  again to re-consent.
+- **`Unable to parse range: …`** — the tab name is wrong. Tab names are localized
+  (`Foglio1` in Italian, `Sheet1` in English). Use `get_sheet_info` to see the exact names.
 - **No `refresh_token` warning** — revoke the app at
   <https://myaccount.google.com/permissions> and run `npm run login` again.
 - **Tools don't appear in Claude Desktop** — confirm the path in

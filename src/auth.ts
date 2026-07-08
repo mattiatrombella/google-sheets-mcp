@@ -23,12 +23,21 @@ import { exec } from "node:child_process";
 import { OAuth2Client, Credentials } from "google-auth-library";
 
 /**
- * OAuth scope: full read/write access to the user's Google Sheets, addressed by
- * spreadsheet ID. This is the scope agreed for v0.1 (read_range / update_range /
- * append_rows all take a spreadsheet ID directly). It is a "sensitive" scope, so
- * in Google Cloud the consent screen can stay in "Testing" mode for personal use.
+ * OAuth scopes requested by the app:
+ *   • spreadsheets   — full read/write access to the user's Google Sheets,
+ *                      addressed by spreadsheet ID (read/update/append/get info).
+ *   • drive.readonly — read-only metadata of the user's Drive, needed only to
+ *                      *list* existing spreadsheets (`list_spreadsheets`). It does
+ *                      NOT allow modifying, moving or deleting files.
+ *
+ * Both are "sensitive" scopes, so in Google Cloud the consent screen can stay in
+ * "Testing" mode for personal use. Adding a scope invalidates a previously granted
+ * consent: after changing this list, users must run `gsheets-mcp login` again.
  */
-export const SCOPES = ["https://www.googleapis.com/auth/spreadsheets"];
+export const SCOPES = [
+  "https://www.googleapis.com/auth/spreadsheets",
+  "https://www.googleapis.com/auth/drive.readonly",
+];
 
 function configDir(): string {
   return (

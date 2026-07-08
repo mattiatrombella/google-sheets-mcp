@@ -18,8 +18,16 @@ import type { ToolDefinition } from "./tools/shared.js";
 import { readRangeTool } from "./tools/readRange.js";
 import { updateRangeTool } from "./tools/updateRange.js";
 import { appendRowsTool } from "./tools/appendRows.js";
+import { listSpreadsheetsTool } from "./tools/listSpreadsheets.js";
+import { getSheetInfoTool } from "./tools/getSheetInfo.js";
 
-const TOOLS: ToolDefinition<any>[] = [readRangeTool, updateRangeTool, appendRowsTool];
+const TOOLS: ToolDefinition<any>[] = [
+  listSpreadsheetsTool,
+  getSheetInfoTool,
+  readRangeTool,
+  updateRangeTool,
+  appendRowsTool,
+];
 
 async function runServer(): Promise<void> {
   const server = new McpServer({
