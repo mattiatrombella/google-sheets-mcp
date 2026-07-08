@@ -1,5 +1,6 @@
 # gsheets-mcp
 
+[![Website](https://img.shields.io/badge/Website-gsheets--mcp.trombella.org-0F9D58.svg)](https://gsheets-mcp.trombella.org/)
 [![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](./LICENSE)
 
 A **local MCP (Model Context Protocol) server** that lets Claude read and write your
@@ -10,6 +11,8 @@ using OAuth2 (the "installed app" / Desktop flow), and your data never passes th
 any third-party server.
 
 **Free and open source under the MIT License.** No telemetry, no third-party servers.
+
+🌐 **Website:** <https://gsheets-mcp.trombella.org/>
 
 ## What you get
 
@@ -239,7 +242,7 @@ and `src/driveClient.ts` (API wrappers), `src/tools/*` (one file per MCP tool).
 ## License
 
 Released under the [MIT License](./LICENSE). You're free to use, modify and distribute
-it. If it saves you time, you can support development with a coffee — see the repo for
-the link. ☕
+it. If it saves you time, you can support development with a coffee — see the
+[website](https://gsheets-mcp.trombella.org/) for the link. ☕
 
 > Not affiliated with or endorsed by Google. "Google Sheets" is a trademark of Google LLC.
