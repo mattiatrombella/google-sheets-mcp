@@ -1,0 +1,41 @@
+{
+  "name": "gsheets-mcp",
+  "version": "0.1.0",
+  "description": "Local MCP server that lets Claude read and write Google Sheets via the Google Sheets API v4 (OAuth2 installed-app flow).",
+  "type": "module",
+  "bin": {
+    "gsheets-mcp": "dist/index.js"
+  },
+  "main": "dist/index.js",
+  "files": [
+    "dist"
+  ],
+  "scripts": {
+    "build": "tsc",
+    "watch": "tsc --watch",
+    "start": "node dist/index.js",
+    "login": "node dist/index.js login",
+    "dev:login": "tsc && node dist/index.js login",
+    "typecheck": "tsc --noEmit"
+  },
+  "engines": {
+    "node": ">=18"
+  },
+  "keywords": [
+    "mcp",
+    "model-context-protocol",
+    "google-sheets",
+    "claude"
+  ],
+  "license": "SEE LICENSE IN LICENSE",
+  "dependencies": {
+    "@modelcontextprotocol/sdk": "^1.12.0",
+    "google-auth-library": "^9.15.0",
+    "googleapis": "^144.0.0",
+    "zod": "^3.24.0"
+  },
+  "devDependencies": {
+    "@types/node": "^22.10.0",
+    "typescript": "^5.7.0"
+  }
+}

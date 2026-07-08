@@ -1,0 +1,9 @@
+node_modules/
+dist/
+*.log
+
+# Local OAuth secrets — never commit these
+credentials.json
+token.json
+.env
+PROJECT.md
