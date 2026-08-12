@@ -1,0 +1,31 @@
+name: gsheets-mcp
+version: "0.2.0"
+slug: gsheets_mcp
+description: >-
+  Remote MCP server for Google Sheets — personal, single-user. Lets Claude
+  (e.g. the mobile app, as a custom connector) read and write your Google Sheets.
+url: https://github.com/mattiatrombella/google-sheets-mcp
+arch:
+  - aarch64
+  - amd64
+  - armv7
+init: false
+startup: services
+boot: auto
+# Exposes the MCP HTTP endpoint on host port 8000. Do NOT forward this port on
+# your router: point your existing Cloudflare Tunnel at it and protect it with
+# Cloudflare Access. The bearer token (mcp_auth_token) is a second line of defense.
+ports:
+  8000/tcp: 8000
+ports_description:
+  8000/tcp: MCP HTTP endpoint — route your Cloudflare Tunnel here
+options:
+  google_client_id: ""
+  google_client_secret: ""
+  google_refresh_token: ""
+  mcp_auth_token: ""
+schema:
+  google_client_id: str
+  google_client_secret: password
+  google_refresh_token: password
+  mcp_auth_token: password

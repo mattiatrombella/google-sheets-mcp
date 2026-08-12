@@ -74,6 +74,15 @@ interface OAuthClientKeys {
 }
 
 async function readClientKeys(): Promise<OAuthClientKeys> {
+  // Headless/hosted mode (e.g. the Home Assistant add-on): read the OAuth client
+  // from environment variables instead of a credentials.json file.
+  if (process.env.GOOGLE_CLIENT_ID && process.env.GOOGLE_CLIENT_SECRET) {
+    return {
+      client_id: process.env.GOOGLE_CLIENT_ID,
+      client_secret: process.env.GOOGLE_CLIENT_SECRET,
+    };
+  }
+
   const p = credentialsPath();
   let raw: string;
   try {
@@ -82,7 +91,8 @@ async function readClientKeys(): Promise<OAuthClientKeys> {
     throw new Error(
       `OAuth client credentials not found at ${p}.\n` +
         `Download the "Desktop app" OAuth client JSON from Google Cloud Console ` +
-        `and save it there (or set GSHEETS_MCP_CREDENTIALS). See the README for details.`,
+        `and save it there (or set GSHEETS_MCP_CREDENTIALS), or provide GOOGLE_CLIENT_ID / ` +
+        `GOOGLE_CLIENT_SECRET env vars. See the README for details.`,
     );
   }
   const parsed = JSON.parse(raw) as OAuthClientFile;
@@ -97,6 +107,12 @@ async function readClientKeys(): Promise<OAuthClientKeys> {
 }
 
 async function loadSavedToken(): Promise<Credentials | null> {
+  // Headless/hosted mode: build the token from a refresh token supplied via env.
+  // google-auth-library exchanges it for access tokens automatically. Requires the
+  // OAuth app to be in "Production" so the refresh token doesn't expire after 7 days.
+  if (process.env.GOOGLE_REFRESH_TOKEN) {
+    return { refresh_token: process.env.GOOGLE_REFRESH_TOKEN };
+  }
   try {
     const raw = await fs.readFile(tokenPath(), "utf-8");
     return JSON.parse(raw) as Credentials;
@@ -147,6 +163,9 @@ async function createOAuthClient(redirectUri?: string): Promise<OAuth2Client> {
   });
 
   client.on("tokens", (tokens) => {
+    // In headless env mode the refresh token comes from GOOGLE_REFRESH_TOKEN;
+    // there's no token file to update, so don't write secrets to disk.
+    if (process.env.GOOGLE_REFRESH_TOKEN) return;
     // The refresh flow only returns changed fields (usually just access_token
     // and expiry_date); merge with what we already have so we never lose the
     // long-lived refresh_token.

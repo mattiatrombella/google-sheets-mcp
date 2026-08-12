@@ -203,6 +203,35 @@ All optional; defaults work out of the box. See `.env.example`.
 | `GSHEETS_MCP_CREDENTIALS` | `<config dir>/credentials.json` | Path to the OAuth client file. |
 | `GSHEETS_MCP_TOKEN` | `<config dir>/token.json` | Path to the saved token. |
 
+For **headless / HTTP mode** (see below) you can instead provide credentials via env:
+
+| Variable | Purpose |
+|---|---|
+| `GOOGLE_CLIENT_ID` / `GOOGLE_CLIENT_SECRET` | OAuth client, instead of `credentials.json`. |
+| `GOOGLE_REFRESH_TOKEN` | Refresh token, instead of `token.json` (no browser login needed). |
+| `MCP_AUTH_TOKEN` | **Required** in HTTP mode. Bearer token clients must send. |
+| `PORT` | HTTP port (default `8000`). |
+
+---
+
+## Remote / mobile use (advanced)
+
+The default transport is **stdio** (local). The server can also run as a **remote MCP
+connector** over HTTP so you can reach it from clients that can't launch a local process
+— e.g. the Claude mobile app:
+
+```bash
+MCP_AUTH_TOKEN=$(openssl rand -hex 32) npm run serve:http   # listens on :8000/mcp
+```
+
+Every request must send `Authorization: Bearer <MCP_AUTH_TOKEN>`. Because this endpoint
+can write your spreadsheets, always put it behind a network gate (Cloudflare Access, VPN)
+in addition to the bearer token — never expose it raw on the internet.
+
+A ready-made **Home Assistant OS add-on** for a personal always-on setup (behind a
+Cloudflare Tunnel) lives in [`ha-addon/gsheets-mcp/`](./ha-addon/gsheets-mcp/) — see its
+[DOCS.md](./ha-addon/gsheets-mcp/DOCS.md) for the full step-by-step.
+
 ---
 
 ## Troubleshooting

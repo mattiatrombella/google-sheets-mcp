@@ -14,6 +14,7 @@
     "build": "tsc",
     "watch": "tsc --watch",
     "start": "node dist/index.js",
+    "serve:http": "node dist/index.js serve-http",
     "login": "node dist/index.js login",
     "dev:login": "tsc && node dist/index.js login",
     "typecheck": "tsc --noEmit"
